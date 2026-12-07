@@ -1,0 +1,80 @@
+{{- /*
+  Resolve the icon file for a taxonomy term (tag or category).
+
+  Usage:
+    {{ partial "taxonomy-icon.html" (dict "page" .Page "dir" "images/tag-icons") }}
+
+  Icons live in either:
+    - assets/<dir>/<term>.<ext>   (project or theme)
+    - static/<dir>/<term>.<ext>   (project)
+
+  The file name must match the term name. Matching is case-insensitive and
+  also accepts spaces replaced with hyphens. Returns a URL string, or an
+  empty string when no icon is found.
+*/ -}}
+
+{{- $page := .page -}}
+{{- $dir := .dir | default "images/tag-icons" -}}
+
+{{- $term := "" -}}
+{{- with $page -}}
+  {{- with .Data -}}
+    {{- with .Term -}}{{- $term = . -}}{{- end -}}
+  {{- end -}}
+  {{- if not $term -}}{{- $term = .LinkTitle -}}{{- end -}}
+{{- end -}}
+
+{{- $names := slice -}}
+{{- with $term -}}
+  {{- $names = $names | append . (lower .) -}}
+  {{- $names = $names | append (replace . " " "-") (replace (lower .) " " "-") -}}
+  {{- $names = $names | append (urlize .) -}}
+{{- end -}}
+{{- with $page.LinkTitle -}}
+  {{- $names = $names | append . (lower .) (replace . " " "-") (replace (lower .) " " "-") (urlize .) -}}
+{{- end -}}
+{{- $names = $names | uniq -}}
+
+{{- $exts := slice "svg" "webp" "png" "avif" "jpg" "jpeg" "gif" "ico" -}}
+{{- $src := "" -}}
+{{- range $name := $names -}}
+  {{- if not $src -}}
+    {{- range $ext := $exts -}}
+      {{- if not $src -}}
+        {{- $path := printf "%s/%s.%s" $dir $name $ext -}}
+        {{- with resources.Get $path -}}
+          {{- $src = .RelPermalink -}}
+        {{- else -}}
+          {{- if os.FileExists (printf "static/%s" $path) -}}
+            {{- $src = $path | relURL -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Case-insensitive fallback: scan the icon directory and compare lowercased
+       base names. Prefer svg, then webp, png, etc. via the extension order. */ -}}
+{{- if not $src -}}
+  {{- $wanted := slice -}}
+  {{- range $name := $names -}}
+    {{- $wanted = $wanted | append (lower $name) -}}
+  {{- end -}}
+  {{- $wanted = $wanted | uniq -}}
+  {{- $extRank := dict "svg" 0 "webp" 1 "png" 2 "avif" 3 "jpg" 4 "jpeg" 5 "gif" 6 "ico" 7 -}}
+  {{- $bestRank := 100 -}}
+  {{- range resources.Match (printf "%s/*" $dir) -}}
+    {{- $ext := lower (strings.TrimPrefix "." (path.Ext .Name)) -}}
+    {{- $base := strings.TrimSuffix (path.Ext .Name) (path.Base .Name) -}}
+    {{- if and (in $wanted (lower $base)) (in $exts $ext) -}}
+      {{- $rank := index $extRank $ext -}}
+      {{- if lt $rank $bestRank -}}
+        {{- $bestRank = $rank -}}
+        {{- $src = .RelPermalink -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return $src -}}
