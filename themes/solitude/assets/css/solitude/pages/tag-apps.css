@@ -123,23 +123,28 @@
 
 @media screen and (max-width: 768px) {
   #page .category-lists .tag-app-grid {
-    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-    gap: 0.7rem 0.45rem;
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    gap: 0.85rem 0.45rem;
   }
 
   #page .category-lists .tag-app-grid > a.tag-app {
     max-width: 96px;
-    padding: 0.55rem 0.25rem;
+    padding: 0.6rem 0.25rem;
   }
 
   #page .category-lists .tag-app-grid .tag-app-icon-wrap,
   #page .category-lists .tag-app-grid .tag-app-icon {
-    width: 54px;
-    height: 54px;
+    width: 58px;
+    height: 58px;
+    border-radius: 17px;
   }
 
   #page .category-lists .tag-app-grid .tag-app-icon--fallback {
     font-size: 22px;
+  }
+
+  #page .category-lists .tag-app-grid .tag-app-name {
+    font-size: 0.6rem;
   }
 }
 
