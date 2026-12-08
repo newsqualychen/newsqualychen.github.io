@@ -1,5 +1,5 @@
 ---
-title: Fedora 上机场线路客户端点击图标无反应：排查与修复
+title: Fedora 安装机场客户端后运行没响应：排查与修复
 date: 2026-11-07T00:00:00+08:00
 draft: false
 tags:

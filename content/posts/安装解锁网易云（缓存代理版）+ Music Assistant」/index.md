@@ -5,6 +5,7 @@ id: 01a0f946-9523-73ff-af24-e9c6c553ed26
 date: 2026-10-02 05:02:36
 auther: squaly
 featured_image: ./featured-image.jpg
+top: "1"
 summary: 目标： MA 使用网易云音乐源 支持扫码登录 支持搜索 支持播放解灰 播放 URL 缓存，加快第二次播放 不污染 Ubuntu 系统 最终结构： Music Assistant        |        |        ↓ncm-adapter 2001(缓存代理层)
 permalink: /archives/XcU7szXb
 categories:

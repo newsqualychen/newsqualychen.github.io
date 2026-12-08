@@ -7,7 +7,6 @@ summary: 记录本站切换到 Solitude 后的配置、文章样式、封面取�
 categories:
   - website
 tags:
-  - Solitude
   - Hugo
   - Waline
 featured_image: Pasted image 20261031214724.png
