@@ -1,11 +1,39 @@
 {{ $cfg := site.Params.solitude }}
 {{ $homePosts := partial "home-posts.html" . }}
-{{ $posts := first 5 $homePosts.ByDate.Reverse }}
 {{ $hiddenPostURLs := slice }}
 {{ range where (where site.RegularPages "Section" "posts") "Params.home" "eq" false }}{{ $hiddenPostURLs = $hiddenPostURLs | append (.RelPermalink | strings.TrimSuffix "/" | strings.TrimSuffix ".html") }}{{ end }}
-{{ $items := slice }}{{ $configuredURLs := slice }}
-{{ range $cfg.hometop.recommendList }}{{ $itemKey := .url | strings.TrimSuffix "/" | strings.TrimSuffix ".html" }}{{ if and (ne .enable false) (not (in $hiddenPostURLs $itemKey)) }}{{ $items = $items | append . }}{{ $configuredURLs = $configuredURLs | append $itemKey }}{{ end }}{{ end }}
-{{ range $posts }}{{ $postKey := .RelPermalink | strings.TrimSuffix "/" | strings.TrimSuffix ".html" }}{{ if and (lt (len $items) 5) (not (in $configuredURLs $postKey)) }}{{ $label := "" }}{{ with .GetTerms "categories" }}{{ $label = (index . 0).LinkTitle }}{{ end }}{{ $items = $items | append (dict "title" .Title "url" .RelPermalink "cover" (partial "post-cover.html" (dict "page" . "fallback" (index $cfg.post.default.cover 0))) "label" $label) }}{{ end }}{{ end }}
+{{/* Carousel order:
+     1. Posts pinned in front matter with `top: 1` ... `top: 5`
+        (or `top1: true` ... `top5: true`), sorted by that number.
+     2. Posts listed in params.solitude.hometop.recommendList.
+     3. Latest posts, which is the default when nothing is pinned. */}}
+{{ $ranked := slice }}
+{{ range $r := seq 1 5 }}
+  {{ $group := slice }}
+  {{ range $homePosts }}
+    {{ $page := . }}
+    {{ $rank := 0 }}
+    {{ with $page.Params.top }}{{ $value := int . }}{{ if and (ge $value 1) (le $value 5) }}{{ $rank = $value }}{{ end }}{{ end }}
+    {{ if eq $rank 0 }}
+      {{ range seq 1 5 }}{{ if and (eq $rank 0) (index $page.Params (printf "top%d" .)) }}{{ $rank = . }}{{ end }}{{ end }}
+    {{ end }}
+    {{ if eq $rank $r }}{{ $group = $group | append $page }}{{ end }}
+  {{ end }}
+  {{ range sort $group "Date" "desc" }}{{ $ranked = $ranked | append . }}{{ end }}
+{{ end }}
+{{ $items := slice }}
+{{ $usedURLs := slice }}
+{{ range first 5 $ranked }}
+  {{ $page := . }}
+  {{ $pageKey := $page.RelPermalink | strings.TrimSuffix "/" | strings.TrimSuffix ".html" }}
+  {{ if and (lt (len $items) 5) (not (in $usedURLs $pageKey)) }}{{ $label := "" }}{{ with $page.GetTerms "categories" }}{{ $label = (index . 0).LinkTitle }}{{ end }}{{ $items = $items | append (dict "title" $page.Title "url" $page.RelPermalink "cover" (partial "post-cover.html" (dict "page" $page "fallback" (index $cfg.post.default.cover 0))) "label" $label) }}{{ $usedURLs = $usedURLs | append $pageKey }}{{ end }}
+{{ end }}
+{{ range $cfg.hometop.recommendList }}{{ $itemKey := .url | strings.TrimSuffix "/" | strings.TrimSuffix ".html" }}{{ if and (ne .enable false) (not (in $hiddenPostURLs $itemKey)) (not (in $usedURLs $itemKey)) (lt (len $items) 5) }}{{ $items = $items | append . }}{{ $usedURLs = $usedURLs | append $itemKey }}{{ end }}{{ end }}
+{{ range $homePosts.ByDate.Reverse }}
+  {{ $page := . }}
+  {{ $pageKey := $page.RelPermalink | strings.TrimSuffix "/" | strings.TrimSuffix ".html" }}
+  {{ if and (lt (len $items) 5) (not (in $usedURLs $pageKey)) }}{{ $label := "" }}{{ with $page.GetTerms "categories" }}{{ $label = (index . 0).LinkTitle }}{{ end }}{{ $items = $items | append (dict "title" $page.Title "url" $page.RelPermalink "cover" (partial "post-cover.html" (dict "page" $page "fallback" (index $cfg.post.default.cover 0))) "label" $label) }}{{ $usedURLs = $usedURLs | append $pageKey }}{{ end }}
+{{ end }}
 {{ if $items }}
   <div class="home-center" id="home_center" style="--current-theme:var(--efu-main);--current-theme-op:color-mix(in srgb,var(--efu-main) 14%,transparent);--current-theme-op-deep:color-mix(in srgb,var(--efu-main) 87%,transparent)">
     <div class="home-center-content">

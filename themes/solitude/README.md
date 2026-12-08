@@ -99,6 +99,14 @@ home: true
 
 设置 `home: false` 可让文章不出现在首页文章列表、首页推荐和首页最近文章侧栏中；该字段缺省或设为 `true` 时正常展示，归档、分类、搜索、RSS 与文章页面不受影响。Hexo 的 `updated` 应改为 Hugo 的 `lastmod`。全部 shortcode 的可构建示例见 [`exampleSite/content/posts/shortcodes.md`](exampleSite/content/posts/shortcodes.md)。
 
+首页轮播图默认展示最新 5 篇文章。需要手动固定或排序时，在文章 front matter 中设置 `top`：
+
+```yaml
+top: 1   # 1-5，数字越小越靠前
+```
+
+也可以写成开关形式：`top1: true` 到 `top5: true`。轮播顺序为：`top` 1→5 的文章 → `params.solitude.hometop.recommendList` 中配置的文章 → 最新文章补齐剩余位置。没有设置任何 `top` 时，保持原来只调用最新文章的行为。
+
 ### 自定义样式
 
 主题样式从 `assets/css/solitude/main.css` 单入口构建，并按基础、布局、组件、页面、shortcode 与集成模块维护。
