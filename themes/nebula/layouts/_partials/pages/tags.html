@@ -1,0 +1,20 @@
+<h1 class="page-title">{{ .Title }}</h1>
+<div class="category-lists">
+  <div class="tag-cloud-list tag-app-grid is-center">
+    {{ range site.Taxonomies.tags.ByCount }}
+      {{ $page := .Page }}
+      {{ $icon := partial "taxonomy-icon.html" (dict "page" $page "dir" "images/tag-icons") }}
+      <a class="tag-app" href="{{ $page.RelPermalink }}" title="{{ $page.LinkTitle }}" heotip="{{ $page.LinkTitle }}">
+        <span class="tag-app-icon-wrap">
+          {{ if $icon }}
+            <img class="tag-app-icon" src="{{ $icon }}" alt="" width="128" height="128" loading="lazy" decoding="async">
+          {{ else }}
+            <span class="tag-app-icon tag-app-icon--fallback" aria-hidden="true"><i class="nebula fas fa-hashtag"></i></span>
+          {{ end }}
+          <span class="tag-app-count">{{ .Count }}</span>
+        </span>
+        <span class="tag-app-name">{{ $page.LinkTitle }}</span>
+      </a>
+    {{ end }}
+  </div>
+</div>

@@ -1,0 +1,46 @@
+{{ $title := .title }}
+{{ $iconPage := .iconPage }}
+{{ $iconClass := .icon | default "fa-folder" }}
+{{ $pages := first 5 .pages }}
+{{ $moreURL := .moreURL }}
+{{ $moreLabel := .moreLabel | default "查看全部" }}
+{{ $rank := .rank | default false }}
+{{ $noNav := .noNav | default false }}
+{{ $defaultCover := .defaultCover }}
+{{ $icon := "" }}
+{{ with $iconPage }}{{ $icon = partial "taxonomy-icon.html" (dict "page" . "dir" "images/category-icons") }}{{ end }}
+<section class="store-section store-shelf">
+  <div class="store-section-head">
+    <h2 class="store-section-title">
+      <span class="store-section-icon{{ if not $icon }} store-section-icon--fallback{{ end }}">
+        {{ with $icon }}
+          <img src="{{ . }}" alt="" width="80" height="80" loading="lazy" decoding="async">
+        {{ else }}
+          <i class="nebula fas {{ $iconClass }}" aria-hidden="true"></i>
+        {{ end }}
+      </span>
+      <span>{{ $title }}</span>
+    </h2>
+    {{ with $moreURL }}<a class="store-section-more" href="{{ . }}">{{ $moreLabel }}<i class="nebula fas fa-chevron-right" aria-hidden="true"></i></a>{{ end }}
+  </div>
+  <div class="store-rail-wrap">
+    {{ if and (not $noNav) (gt (len $pages) 1) }}
+      <button class="store-rail-nav store-rail-prev" type="button" data-store-rail-prev aria-label="向左滑动"><i class="nebula fas fa-chevron-left" aria-hidden="true"></i></button>
+    {{ end }}
+    <div class="store-rail" data-store-rail>
+      {{ range $i, $p := $pages }}
+        {{ $r := 0 }}{{ if $rank }}{{ $r = add $i 1 }}{{ end }}
+        {{ partial "store-card.html" (dict "page" $p "rank" $r "defaultCover" $defaultCover) }}
+      {{ end }}
+      {{ with $moreURL }}
+        <a class="store-rail-more" href="{{ . }}">
+          <i class="nebula fas fa-arrow-right" aria-hidden="true"></i>
+          <span>{{ $moreLabel }}</span>
+        </a>
+      {{ end }}
+    </div>
+    {{ if and (not $noNav) (gt (len $pages) 1) }}
+      <button class="store-rail-nav store-rail-next" type="button" data-store-rail-next aria-label="向右滑动"><i class="nebula fas fa-chevron-right" aria-hidden="true"></i></button>
+    {{ end }}
+  </div>
+</section>

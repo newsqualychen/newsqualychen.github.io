@@ -1,0 +1,43 @@
+{{ $post := .page }}
+{{ $defaultCover := .defaultCover }}
+{{ $rank := .rank | default 0 }}
+{{ $hideCat := .hideCat | default false }}
+{{ $term := false }}
+{{ $catName := "" }}
+{{ with $post.GetTerms "categories" }}
+  {{ $term = index . 0 }}
+  {{ $catName = $term.LinkTitle }}
+{{ end }}
+{{ $icon := "" }}
+{{ with $term }}{{ $icon = partial "taxonomy-icon.html" (dict "page" . "dir" "images/category-icons") }}{{ end }}
+{{ $cover := partial "post-cover.html" (dict "page" $post "fallback" $defaultCover) }}
+{{ $desc := $post.Params.summary }}
+{{ if not $desc }}{{ $desc = $post.Summary | plainify }}{{ end }}
+{{ $desc = $desc | plainify | htmlUnescape | strings.TrimSpace | truncate 90 }}
+<a class="store-card{{ if $rank }} store-card--ranked{{ end }}" href="{{ $post.RelPermalink }}" title="{{ $post.Title }}">
+  <span class="store-card-media">
+    {{ with $cover }}
+      <img src="{{ . | relURL }}" alt="{{ $post.Title }}" loading="lazy" decoding="async">
+    {{ else }}
+      <span class="store-card-media-fallback"><i class="nebula fas fa-file-lines" aria-hidden="true"></i></span>
+    {{ end }}
+    {{ if $rank }}<span class="store-card-rank" aria-hidden="true">{{ $rank }}</span>{{ end }}
+  </span>
+  <span class="store-card-body">
+    <span class="store-card-head">
+      <span class="store-card-icon{{ if not $icon }} store-card-icon--fallback{{ end }}">
+        {{ with $icon }}
+          <img src="{{ . }}" alt="" width="60" height="60" loading="lazy" decoding="async">
+        {{ else }}
+          <i class="nebula fas fa-folder" aria-hidden="true"></i>
+        {{ end }}
+      </span>
+      <span class="store-card-title">{{ $post.Title }}</span>
+    </span>
+    {{ with $desc }}<span class="store-card-desc">{{ . }}</span>{{ end }}
+    <span class="store-card-foot">
+      {{ with $catName }}{{ if not $hideCat }}<span class="store-card-cat">{{ . }}</span>{{ end }}{{ end }}
+      <time datetime="{{ $post.Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $post.Date.Format "2006-01-02" }}</time>
+    </span>
+  </span>
+</a>

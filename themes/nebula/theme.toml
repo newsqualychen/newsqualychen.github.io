@@ -1,0 +1,19 @@
+name = "Nebula"
+license = "Apache-2.0"
+licenselink = "https://github.com/newsqualychen/hugo-nebula/blob/main/LICENSE"
+description = "A discovery-first Hugo theme for blogs, apps and tools. Built on Hugo Solitude."
+homepage = "https://github.com/newsqualychen/hugo-nebula"
+demosite = "https://newsqualychen.github.io/"
+tags = ["blog", "personal", "dark", "light", "multilingual", "two-column", "discovery"]
+features = ["responsive", "dark mode", "local search", "multilingual", "comments", "shortcodes", "PJAX", "store"]
+min_version = "0.164.0"
+
+[author]
+  name = "squaly"
+  homepage = "https://github.com/newsqualychen"
+
+[original]
+  name = "Hugo Solitude"
+  author = "everfu"
+  homepage = "https://github.com/everfu/hugo-solitude"
+  repo = "https://github.com/everfu/hugo-solitude"

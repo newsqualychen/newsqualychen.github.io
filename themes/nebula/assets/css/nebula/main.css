@@ -1,0 +1,50 @@
+@charset "UTF-8";
+
+@layer nebula.settings, nebula.tokens, nebula.base, nebula.motion,
+  nebula.layout, nebula.components, nebula.pages, nebula.shortcodes,
+  nebula.integrations;
+
+@import "hugo:vars" layer(nebula.settings);
+@import "./foundation/tokens.css" layer(nebula.tokens);
+@import "./foundation/base.css" layer(nebula.base);
+@import "./foundation/animations.css" layer(nebula.motion);
+
+@import "./layout/shell.css" layer(nebula.layout);
+@import "./layout/footer.css" layer(nebula.layout);
+@import "./layout/navigation.css" layer(nebula.layout);
+
+@import "./components/aside-console.css" layer(nebula.components);
+@import "./components/keyboard.css" layer(nebula.components);
+@import "./components/post-feed.css" layer(nebula.components);
+@import "./components/comments-share.css" layer(nebula.components);
+
+@import "./pages/home.css" layer(nebula.pages);
+@import "./pages/taxonomy-archives.css" layer(nebula.pages);
+@import "./pages/tag-apps.css" layer(nebula.pages);
+@import "./pages/category-cards.css" layer(nebula.pages);
+@import "./pages/store.css" layer(nebula.pages);
+@import "./pages/music.css";
+@import "./pages/links-equipment.css" layer(nebula.pages);
+@import "./pages/post.css" layer(nebula.pages);
+@import "./pages/about.css" layer(nebula.pages);
+
+@import "./shortcodes/text-status.css" layer(nebula.shortcodes);
+@import "./shortcodes/disclosure.css" layer(nebula.shortcodes);
+@import "./shortcodes/actions.css" layer(nebula.shortcodes);
+@import "./shortcodes/media.css" layer(nebula.shortcodes);
+@import "./shortcodes/collections.css" layer(nebula.shortcodes);
+@import "./shortcodes/responsive.css" layer(nebula.shortcodes);
+@import "./integrations/hugo.css" layer(nebula.integrations);
+@import "./integrations/syntax.css" layer(nebula.integrations);
+@import "./integrations/search.css" layer(nebula.integrations);
+/* Comment providers ship unlayered vendor CSS at runtime. Keep our scoped
+   compatibility rules unlayered as well so the Hexo theme styles can win. */
+@import "./integrations/comments.css";
+/* APlayer ships unlayered vendor CSS, so the scoped capsule compatibility
+   rules must also remain unlayered to override its fixed player geometry. */
+@import "./integrations/music-dock.css";
+@import "./integrations/rightside.css" layer(nebula.integrations);
+@import "./integrations/right-menu.css" layer(nebula.integrations);
+
+/* Unlayered rules intentionally outrank theme layers and external vendor CSS. */
+@import "./integrations/overrides.css";

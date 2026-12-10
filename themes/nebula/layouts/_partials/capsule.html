@@ -1,0 +1,13 @@
+{{ $cfg := site.Params.nebula.capsule }}
+<div class="needEndHide" id="nav-music">
+  <button class="music-capsule-hitarea" type="button" data-nebula-action="handleMusicClick" data-nebula-event="true" aria-keyshortcuts="ArrowLeft ArrowRight Home End" aria-label="{{ i18n "rightMenuMusicStart" }}" title="{{ i18n "rightMenuMusicStart" }}"></button>
+  <output class="music-progress-tooltip" aria-hidden="true">0:00 / 0:00</output>
+  <span class="music-progress-status" role="status" aria-live="polite"></span>
+  <div id="nav-music-hoverTips">
+    <button class="music-control-btn" id="music-prev" type="button" data-nebula-action="musicSkipBack" data-nebula-stop="true" aria-label="{{ i18n "rightMenuMusicBack" }}" title="{{ i18n "rightMenuMusicBack" }}"><i class="nebula fas fa-backward-step" aria-hidden="true"></i></button>
+    <button class="music-control-btn" id="music-pause" type="button" data-nebula-action="musicToggle" data-nebula-stop="true" aria-label="{{ i18n "rightMenuMusicStop" }}" title="{{ i18n "rightMenuMusicStop" }}"><i class="nebula fas fa-pause" aria-hidden="true"></i></button>
+    <button class="music-control-btn" id="music-play" type="button" data-nebula-action="musicToggle" data-nebula-stop="true" aria-label="{{ i18n "rightMenuMusicStart" }}" title="{{ i18n "rightMenuMusicStart" }}"><i class="nebula fas fa-play" aria-hidden="true"></i></button>
+    <button class="music-control-btn" id="music-next" type="button" data-nebula-action="musicSkipForward" data-nebula-stop="true" aria-label="{{ i18n "rightMenuMusicForward" }}" title="{{ i18n "rightMenuMusicForward" }}"><i class="nebula fas fa-forward-step" aria-hidden="true"></i></button>
+  </div>
+  <meting-js id="{{ $cfg.id }}" server="{{ $cfg.server }}" type="{{ $cfg.type }}" mutex="true" volume="{{ $cfg.volume }}" preload="none" theme="var(--efu-main)" data-lrctype="0" order="random"></meting-js>
+</div>

@@ -1,4 +1,4 @@
-theme = "solitude"
+theme = "nebula"
 locale = "zh-CN"
 defaultContentLanguage = "zh-cn"
 
@@ -8,72 +8,77 @@ defaultContentLanguage = "zh-cn"
   taxonomy = ["HTML", "RSS"]
   term = ["HTML", "RSS"]
 
-[params.solitude.search]
+[params.nebula.search]
   enable = true
   type = "local"
 
-[params.solitude.highlight]
+[params.nebula.highlight]
   enable = true
   copy = true
   line_numbers = true
   max_height = 360
-  [params.solitude.highlight.themes]
+  [params.nebula.highlight.themes]
     light = "github-light"
     dark = "github-dark"
 
 [params]
   description = "网站 、Linux、服务器、开源软件与日常折腾。"
 
-[params.solitude.site.name]
+[params.nebula.site.name]
   custom = "Code Reader"
   logo = "/images/logo.png"
 
-[params.solitude.hometop.banner]
+[params.nebula.hometop.banner]
   title = "Code Reader"
   desc = "网站 、Linux、服务器、开源软件与日常折腾。"
 
-[params.solitude.post.covercolor]
+[params.nebula.post.covercolor]
   enable = true
   mode = "local"
 
-[params.solitude.comment]
+[params.nebula.comment]
   use = "waline"
   count = true
   sidebar = true
 
-[params.solitude.comment.newest_comment]
+[params.nebula.comment.newest_comment]
   enable = true
   limit = 5
   storage = 0.5
 
-[params.solitude.console.recentComment]
+[params.nebula.console.recentComment]
   enable = true
   storage = 0.2
 
-[params.solitude.waline]
+[params.nebula.waline]
   serverURL = "https://hugo-waline-puce.vercel.app"
   pageview = false
   dark = 'html[data-theme="dark"]'
 
-[params.solitude.aside.home]
+[params.nebula.aside.home]
   noSticky = "about,newest_comment"
   Sticky = "allInfo"
 
-[params.solitude.aside.post]
+[params.nebula.aside.post]
   noSticky = "about"
   Sticky = "newestPost,newest_comment,allInfo"
 
-[params.solitude.aside.page]
+[params.nebula.aside.page]
   noSticky = "about,newest_comment"
   Sticky = "newestPost,allInfo"
 
-[params.solitude.nav]
+[params.nebula.nav]
   group = {}
 
 [[menus.main]]
   name = "首页"
   url = "/"
   weight = 10
+
+[[menus.main]]
+  name = "发现"
+  url = "/store/"
+  weight = 15
 
 [[menus.main]]
   name = "归档"

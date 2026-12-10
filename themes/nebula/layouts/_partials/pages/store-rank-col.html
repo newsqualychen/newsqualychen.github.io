@@ -1,0 +1,32 @@
+{{/* One column of the 热门排行 block (3 side-by-side).
+     Header: tag icon on the left + tag name (links to the tag page).
+     Body:   the tag's newest 3 posts (thumbnail on the left + title/date).
+     Footer: 查看更多 → the tag page. */}}
+{{ $term := .term }}
+{{ $pages := .pages }}
+{{ $defaultCover := .defaultCover }}
+{{ $icon := partial "taxonomy-icon.html" (dict "page" $term "dir" "images/tag-icons") }}
+<section class="store-rank-col">
+  <header class="store-rank-head">
+    <span class="store-rank-icon{{ if not $icon }} store-rank-icon--fallback{{ end }}">
+      {{ with $icon }}<img src="{{ . }}" alt="" width="60" height="60" loading="lazy" decoding="async">{{ else }}<i class="nebula fas fa-hashtag" aria-hidden="true"></i>{{ end }}
+    </span>
+    <a class="store-rank-name" href="{{ $term.RelPermalink }}">{{ $term.LinkTitle }}</a>
+  </header>
+  <ul class="store-rank-list">
+    {{ range $pages }}
+      {{ $p := . }}
+      {{ $cover := partial "post-cover.html" (dict "page" $p "fallback" $defaultCover) }}
+      <li class="store-rank-li">
+        <a class="store-rank-item" href="{{ $p.RelPermalink }}">
+          <span class="store-rank-thumb"><img src="{{ $cover | relURL }}" alt="" loading="lazy" decoding="async"></span>
+          <span class="store-rank-item-text">
+            <span class="store-rank-item-title">{{ $p.Title }}</span>
+            <time class="store-rank-item-date" datetime="{{ $p.Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $p.Date.Format "2006-01-02" }}</time>
+          </span>
+        </a>
+      </li>
+    {{ end }}
+  </ul>
+  <a class="store-rank-more" href="{{ $term.RelPermalink }}">查看全部<i class="nebula fas fa-chevron-right" aria-hidden="true"></i></a>
+</section>

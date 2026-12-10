@@ -3,7 +3,7 @@
   display: none;
 }
 
-/* Match Waline's form, cards, text, and controls to Solitude's active theme. */
+/* Match Waline's form, cards, text, and controls to Nebula's active theme. */
 #waline-wrap,
 #waline-wrap .wl-panel {
   --waline-theme-color: var(--efu-main);

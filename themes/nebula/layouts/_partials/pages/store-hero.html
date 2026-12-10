@@ -1,0 +1,63 @@
+{{/* Chrome Web Store-style hero carousel.
+   Slides come from posts pinned with `top: 1..5`, then the newest posts. */}}
+{{ $pages := .pages }}
+{{ $defaultCover := .defaultCover }}
+{{ $picked := slice }}
+{{ $used := slice }}
+
+{{/* 1. pinned via `top: 1..5` */}}
+{{ range $r := seq 1 5 }}
+  {{ range $pages }}
+    {{ $p := . }}
+    {{ $rank := 0 }}
+    {{ with $p.Params.top }}{{ $v := int . }}{{ if and (ge $v 1) (le $v 5) }}{{ $rank = $v }}{{ end }}{{ end }}
+    {{ if and (eq $rank $r) (not (in $used $p.RelPermalink)) }}
+      {{ $picked = $picked | append $p }}
+      {{ $used = $used | append $p.RelPermalink }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+{{/* 2. fill up to 5 with the latest posts */}}
+{{ range $pages.ByDate.Reverse }}
+  {{ if lt (len $picked) 5 }}
+    {{ if not (in $used .RelPermalink) }}
+      {{ $picked = $picked | append . }}
+      {{ $used = $used | append .RelPermalink }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+{{ $items := first 5 $picked }}
+{{ with $items }}
+  <section class="store-hero" data-store-hero aria-roledescription="carousel" aria-label="精选推荐">
+    <div class="store-hero-track" data-store-hero-track>
+      {{ range $i, $p := . }}
+        {{ $cover := partial "post-cover.html" (dict "page" $p "fallback" $defaultCover) }}
+        {{ $label := "" }}{{ with $p.GetTerms "categories" }}{{ $label = (index . 0).LinkTitle }}{{ end }}
+        {{ $desc := $p.Params.summary }}{{ if not $desc }}{{ $desc = $p.Summary | plainify }}{{ end }}
+        {{ $desc = $desc | plainify | htmlUnescape | strings.TrimSpace | truncate 120 }}
+        <a class="store-hero-slide{{ if eq $i 0 }} is-active{{ end }}" href="{{ $p.RelPermalink }}" data-store-hero-slide aria-label="{{ $p.Title }}">
+          <img class="store-hero-img" src="{{ $cover | relURL }}" alt="{{ $p.Title }}" loading="{{ if eq $i 0 }}eager{{ else }}lazy{{ end }}" decoding="async">
+          <span class="store-hero-scrim" aria-hidden="true"></span>
+          <span class="store-hero-caption">
+            {{ with $label }}<span class="store-hero-badge">{{ . }}</span>{{ end }}
+            <span class="store-hero-title">{{ $p.Title }}</span>
+            {{ with $desc }}<span class="store-hero-desc">{{ . }}</span>{{ end }}
+            <span class="store-hero-cta">阅读全文<i class="nebula fas fa-arrow-right" aria-hidden="true"></i></span>
+          </span>
+        </a>
+      {{ end }}
+    </div>
+    {{ if gt (len $items) 1 }}
+      <div class="store-hero-dots" role="tablist" aria-label="推荐切换">
+        {{ range $i, $p := . }}<button class="store-hero-dot{{ if eq $i 0 }} is-active{{ end }}" type="button" role="tab" data-store-hero-dot="{{ $i }}" aria-label="第 {{ add $i 1 }} 张" aria-selected="{{ if eq $i 0 }}true{{ else }}false{{ end }}"></button>{{ end }}
+      </div>
+      <div class="store-hero-controls">
+        <button class="store-hero-btn" type="button" data-store-hero-prev aria-label="上一张"><i class="nebula fas fa-chevron-left" aria-hidden="true"></i></button>
+        <button class="store-hero-btn store-hero-toggle" type="button" data-store-hero-toggle aria-pressed="false" aria-label="暂停自动轮播"><i class="nebula fas fa-pause" aria-hidden="true"></i></button>
+        <button class="store-hero-btn" type="button" data-store-hero-next aria-label="下一张"><i class="nebula fas fa-chevron-right" aria-hidden="true"></i></button>
+      </div>
+    {{ end }}
+  </section>
+{{ end }}

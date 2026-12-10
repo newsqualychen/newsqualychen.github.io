@@ -1,0 +1,26 @@
+<h1 class="page-title">{{ .Title }}</h1>
+<div class="category-lists">
+  <div class="cat-grid">
+    {{ range site.Taxonomies.categories.ByCount }}
+      {{ $page := .Page }}
+      {{ $icon := partial "taxonomy-icon.html" (dict "page" $page "dir" "images/category-icons") }}
+      <a class="cat-card" href="{{ $page.RelPermalink }}" title="{{ $page.LinkTitle }}">
+        <span class="cat-ico-wrap">
+          <span class="cat-ico{{ if not $icon }} cat-ico--fallback{{ end }}">
+            {{ with $icon }}
+              <img class="cat-ico-img" src="{{ . }}" alt="" width="128" height="128" loading="lazy" decoding="async">
+            {{ else }}
+              <i class="nebula fas fa-folder" aria-hidden="true"></i>
+            {{ end }}
+          </span>
+          <span class="cat-badge">{{ .Count }}</span>
+        </span>
+        <span class="cat-main">
+          <span class="cat-name">{{ $page.LinkTitle }}</span>
+          <span class="cat-meta">共 {{ .Count }} 篇文章</span>
+        </span>
+        <span class="cat-go" aria-hidden="true"><i class="nebula fas fa-chevron-right"></i></span>
+      </a>
+    {{ end }}
+  </div>
+</div>

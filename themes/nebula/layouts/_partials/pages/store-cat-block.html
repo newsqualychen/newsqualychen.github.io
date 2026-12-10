@@ -1,0 +1,57 @@
+{{/* One category showcase:
+     - a big banner that stands for the category
+     - the rest of the category's posts (up to 5) underneath
+
+   Banner image resolution order:
+     1. A post in this category sets `store_banner: <image url>` in front
+        matter → use that image (newest such post wins).
+     2. Otherwise → the category's newest post cover.
+     3. Otherwise → the site default cover. */}}
+{{ $term := .term }}
+{{ $featured := .featured }}
+{{ $rest := .rest }}
+{{ $count := .count }}
+{{ $defaultCover := .defaultCover }}
+{{ $name := $term.LinkTitle }}
+{{ $icon := partial "taxonomy-icon.html" (dict "page" $term "dir" "images/category-icons") }}
+
+{{ $bannerRaw := .bannerImage | default "" }}
+{{ $cover := "" }}
+{{ if $bannerRaw }}
+  {{ if or (hasPrefix $bannerRaw "http://") (hasPrefix $bannerRaw "https://") (hasPrefix $bannerRaw "//") }}
+    {{ $cover = $bannerRaw }}
+  {{ else }}
+    {{ $cover = $bannerRaw | relURL }}
+  {{ end }}
+{{ else }}
+  {{ $cover = partial "post-cover.html" (dict "page" $featured "fallback" $defaultCover) | relURL }}
+{{ end }}
+
+{{ $desc := $term.Params.description }}
+{{ if not $desc }}{{ $desc = printf "共 %d 篇文章 · 最新：%s" $count $featured.Title }}{{ end }}
+<section class="store-cat-block">
+  <a class="store-banner store-banner--cat" href="{{ $term.RelPermalink }}">
+    <img class="store-banner-img" src="{{ $cover }}" alt="{{ $name }}" loading="lazy" decoding="async">
+    <span class="store-banner-scrim" aria-hidden="true"></span>
+    <span class="store-banner-caption">
+      <span class="store-banner-badge">
+        {{ with $icon }}<img src="{{ . }}" alt="" width="40" height="40" loading="lazy" decoding="async">{{ else }}<i class="nebula fas fa-folder" aria-hidden="true"></i>{{ end }}
+        <span>{{ $count }} 篇文章</span>
+      </span>
+      <span class="store-banner-title">{{ $name }}</span>
+      <span class="store-banner-desc">{{ $desc }}</span>
+      <span class="store-banner-cta">查看全部<i class="nebula fas fa-arrow-right" aria-hidden="true"></i></span>
+    </span>
+  </a>
+  {{ with $rest }}
+    <div class="store-rail-wrap">
+      <div class="store-rail" data-store-rail>
+        {{ range $p := . }}{{ partial "store-card.html" (dict "page" $p "hideCat" true "defaultCover" $defaultCover) }}{{ end }}
+        <a class="store-rail-more" href="{{ $term.RelPermalink }}">
+          <i class="nebula fas fa-arrow-right" aria-hidden="true"></i>
+          <span>查看全部</span>
+        </a>
+      </div>
+    </div>
+  {{ end }}
+</section>

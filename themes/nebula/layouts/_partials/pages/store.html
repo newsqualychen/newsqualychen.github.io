@@ -1,0 +1,128 @@
+{{/* Discovery / store page, modelled on the Chrome Web Store home.
+
+   Sections (top → bottom):
+     1. Hero carousel          → pinned / latest posts (global)
+     2. 热门类别                → category grid (quick nav)
+     3. 可能会喜欢              → 5 random posts (+ 查看全部)
+     4. 热门排行                → 3 side-by-side tag panels (newest-updated
+                                  tags with >3 posts), 3 posts each + 查看更多
+     5. Per category            → a big category banner + the rest of that
+                                  category's posts (up to 5)
+*/}}
+{{ $cfg := site.Params.nebula }}
+{{ $defaultCover := index $cfg.post.default.cover 0 }}
+{{ $visible := partial "home-posts.html" . }}
+
+<div class="store-page">
+  {{ partial "pages/store-hero.html" (dict "pages" $visible "defaultCover" $defaultCover) }}
+
+  {{/* ---------- 热门类别 ---------- */}}
+  {{ with site.Taxonomies.categories.ByCount }}
+    <section class="store-section store-cats-section">
+      <div class="store-section-head">
+        <h2 class="store-section-title">
+          <span class="store-section-icon store-section-icon--fallback"><i class="nebula fas fa-layer-group" aria-hidden="true"></i></span>
+          <span>热门类别</span>
+        </h2>
+        <a class="store-section-more" href="{{ "/categories/" | relLangURL }}">全部类别<i class="nebula fas fa-chevron-right" aria-hidden="true"></i></a>
+      </div>
+      <div class="store-cats">
+        {{ range . }}
+          {{ $term := .Page }}
+          {{ $icon := partial "taxonomy-icon.html" (dict "page" $term "dir" "images/category-icons") }}
+          <a class="store-cat" href="{{ $term.RelPermalink }}">
+            <span class="store-cat-icon{{ if not $icon }} store-cat-icon--fallback{{ end }}">
+              {{ with $icon }}<img src="{{ . }}" alt="" width="88" height="88" loading="lazy" decoding="async">{{ else }}<i class="nebula fas fa-folder" aria-hidden="true"></i>{{ end }}
+            </span>
+            <span class="store-cat-meta">
+              <span class="store-cat-name">{{ $term.LinkTitle }}</span>
+              <span class="store-cat-count">{{ .Count }} 篇</span>
+            </span>
+          </a>
+        {{ end }}
+      </div>
+    </section>
+  {{ end }}
+
+  {{/* ---------- 可能会喜欢（随机） ---------- */}}
+  {{ with first 5 ($visible | shuffle) }}
+    {{ partial "pages/store-shelf.html" (dict
+      "title" "可能会喜欢"
+      "icon" "fa-thumbs-up"
+      "pages" .
+      "moreURL" ("/archives/" | relLangURL)
+      "noNav" true
+      "defaultCover" $defaultCover) }}
+  {{ end }}
+
+  {{/* ---------- 热门排行：最新有更新且文章数 > 3 的 3 个标签 ---------- */}}
+  {{ $tagBlocks := slice }}
+  {{ range site.Taxonomies.tags.ByCount }}
+    {{ $term := .Page }}
+    {{ $tp := $term.Pages }}
+    {{ if ge (len $tp) 4 }}
+      {{ $latest := (index ($tp.ByDate.Reverse) 0).Date }}
+      {{ $tagBlocks = $tagBlocks | append (dict "term" $term "pages" $tp "latest" $latest) }}
+    {{ end }}
+  {{ end }}
+  {{ $tagBlocks = sort $tagBlocks "latest" "desc" }}
+  {{/* fill up to 3 with the busiest tags if too few qualify */}}
+  {{ if lt (len $tagBlocks) 3 }}
+    {{ $used := slice }}
+    {{ range $tagBlocks }}{{ $used = $used | append .term.RelPermalink }}{{ end }}
+    {{ range site.Taxonomies.tags.ByCount }}
+      {{ if lt (len $tagBlocks) 3 }}
+        {{ $term := .Page }}
+        {{ if not (in $used $term.RelPermalink) }}
+          {{ $tp := $term.Pages }}
+          {{ $latest := (index ($tp.ByDate.Reverse) 0).Date }}
+          {{ $tagBlocks = $tagBlocks | append (dict "term" $term "pages" $tp "latest" $latest) }}
+          {{ $used = $used | append $term.RelPermalink }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+  {{ with first 3 $tagBlocks }}
+    <section class="store-section store-tags">
+      <div class="store-section-head">
+        <h2 class="store-section-title">
+          <span class="store-section-icon store-section-icon--fallback"><i class="nebula fas fa-ranking-star" aria-hidden="true"></i></span>
+          <span>热门排行</span>
+        </h2>
+      </div>
+      <div class="store-rank-grid">
+        {{ range . }}
+          {{ $rows := where .pages "Params.home" "ne" false }}
+          {{ $rows = first 3 ($rows.ByDate.Reverse) }}
+          {{ partial "pages/store-rank-col.html" (dict "term" .term "pages" $rows "defaultCover" $defaultCover) }}
+        {{ end }}
+      </div>
+    </section>
+  {{ end }}
+
+  {{/* ---------- 每个类别：大横幅 + 其余文章 ---------- */}}
+  {{ range site.Taxonomies.categories.ByCount }}
+    {{ $term := .Page }}
+    {{ $items := where $term.Pages "Params.home" "ne" false }}
+    {{ $items = $items.ByDate.Reverse }}
+    {{ with $items }}
+      {{ $featured := index . 0 }}
+      {{ $rest := first 5 (after 1 .) }}
+      {{/* A post can override the category banner with an image URL:
+           store_banner: /images/banner/xyz.jpg
+         The newest post in the category that sets it wins. */}}
+      {{ $bannerImage := "" }}
+      {{ range . }}
+        {{ $v := .Params.store_banner }}
+        {{ if and (not $bannerImage) $v (eq (printf "%T" $v) "string") }}{{ $bannerImage = $v }}{{ end }}
+      {{ end }}
+      {{ partial "pages/store-cat-block.html" (dict
+        "term" $term
+        "featured" $featured
+        "rest" $rest
+        "bannerImage" $bannerImage
+        "count" (len .)
+        "defaultCover" $defaultCover) }}
+    {{ end }}
+  {{ end }}
+</div>

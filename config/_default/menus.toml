@@ -22,6 +22,12 @@ name = "标签"
 url = "/tags/"
 weight = 4
 
+[[main]]
+identifier = "store"
+name = "发现"
+url = "/store/"
+weight = 15
+
 [[footer]]
 name = "RSS"
 url = "/index.xml"
