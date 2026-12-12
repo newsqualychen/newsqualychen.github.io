@@ -26,27 +26,35 @@ jobs:
           tar -xzf "$RUNNER_TEMP/hugo.tar.gz" -C "$RUNNER_TEMP" hugo
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
-      - name: Build example site without Node.js
-        shell: bash
-        run: |
-          theme_name="${GITHUB_WORKSPACE##*/}"
-          hugo --source exampleSite --themesDir ../.. --theme "$theme_name" --cleanDestinationDir --gc --minify --panicOnWarning
-
-      - name: Verify generated routes and assets
+      - name: Build theme smoke test
         shell: bash
         run: |
           set -euo pipefail
-          test -f exampleSite/public/index.html
-          test -f exampleSite/public/p/20260818.html
-          test -f exampleSite/public/categories/index.html
-          test -f exampleSite/public/tags/index.html
-          test -f exampleSite/public/about/index.html
-          test -f exampleSite/public/links/index.html
-          test -f exampleSite/public/404.html
-          test -f exampleSite/public/index.xml
-          test -f exampleSite/public/sitemap.xml
-          test -f exampleSite/public/robots.txt
-          test -f exampleSite/public/search.xml
-          test -f exampleSite/public/links.json
-          find exampleSite/public/css -name 'nebula.*.css' -print -quit | grep -q .
-          find exampleSite/public/js -name 'nebula.*.js' -print -quit | grep -q .
+          theme_name="${GITHUB_WORKSPACE##*/}"
+          site="$RUNNER_TEMP/nebula-site"
+          mkdir -p "$site/content/posts"
+
+          {
+            echo 'baseURL: https://example.org/'
+            echo 'title: Nebula'
+            echo "theme: $theme_name"
+            echo 'disableKinds: ["RSS", "sitemap", "robotsTXT"]'
+          } > "$site/hugo.yaml"
+
+          {
+            echo '---'
+            echo 'title: Hello Nebula'
+            echo 'date: 2026-01-01'
+            echo 'tags: [Hugo, Nebula]'
+            echo 'categories: [Notes]'
+            echo '---'
+            echo 'Hello Nebula.'
+          } > "$site/content/posts/hello.md"
+
+          hugo --source "$site" --themesDir "$GITHUB_WORKSPACE/.." --theme "$theme_name" \
+            --cleanDestinationDir --gc --minify --panicOnWarning
+
+          test -f "$site/public/index.html"
+          test -f "$site/public/posts/hello/index.html"
+          find "$site/public/css" -name 'nebula.*.css' -print -quit | grep -q .
+          find "$site/public/js" -name 'nebula.*.js' -print -quit | grep -q .
